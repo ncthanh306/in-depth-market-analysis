@@ -1,9 +1,23 @@
-import os, sys
+ import os, sys, threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWebEngineCore import QWebEngineSettings
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+def start_local_server(directory):
+    handler = partial(QuietHandler, directory=str(directory))
+    server = ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return port
 
 class MarketViewer(QMainWindow):
     def __init__(self):
@@ -22,7 +36,8 @@ class MarketViewer(QMainWindow):
         if not html.exists():
             QMessageBox.critical(self, 'Thiếu giao diện', f'Không tìm thấy index.html: {html}')
         else:
-            view.load(QUrl.fromLocalFile(str(html)))
+            port = start_local_server(html.parent)
+            view.load(QUrl(f'http://127.0.0.1:{port}/{html.name}'))
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
