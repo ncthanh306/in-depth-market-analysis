@@ -9,7 +9,7 @@
 header{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font-size:17px;font-weight:750;letter-spacing:.3px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
 main{padding:12px;max-width:1800px;margin:auto}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-.field{display:flex;flex-direction:column;gap:5px;min-width:125px;flex:1}.field label{font-size:11px;color:var(--muted))}
+.field{display:flex;flex-direction:column;gap:5px;min-width:125px;flex:1}.field label{font-size:11px;color:var(--muted)}
 select,input,button{height:38px;border-radius:8px;border:1px solid var(--line);background:#0b1525;color:var(--text);padding:0 10px;font:inherit}
 button{background:#174d83;border-color:#2369aa;font-weight:650;cursor:pointer;padding:0 15px}button.secondary{background:#152237;border-color:var(--line)}
 #chart{height:calc(100vh - 180px);min-height:480px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#101a2b}
@@ -44,11 +44,11 @@ const market=document.getElementById('market'),symbol=document.getElementById('s
 function fillSymbols(){datalist.innerHTML='';(presets[market.value]||[]).forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.label=l;datalist.appendChild(o)});if(presets[market.value]&&presets[market.value][0])symbol.value=presets[market.value][0][0]}
 function render(){let s=symbol.value.trim().toUpperCase();if(!/^[A-Z0-9_.-]+:[A-Z0-9_!.\/-]+$/.test(s)){alert('Mã chưa đúng định dạng. Ví dụ: BINANCE:BTCUSDT hoặc OANDA:XAUUSD');return}
 chart.innerHTML='';const wrap=document.createElement('div');wrap.className='tradingview-widget-container';const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';
- const script=document.createElement('script');script.type='text/javascript';script.src='https://'+'s3.'+'trading'+'https://view.com';
-script.textContent=JSON.stringify({autosize:true,symbol:s,interval:interval.value,timezone:'Asia/Ho_Chi_Minh',theme:theme.value,style:'1',locale:'vi_VN',allow_symbol_change:true,calendar:false,support_host:'https://tradingview.com'});
+const script=document.createElement('script');script.type='text/javascript';script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';script.async=true;
+script.textContent=JSON.stringify({autosize:true,symbol:s,interval:interval.value,timezone:'Asia/Ho_Chi_Minh',theme:theme.value,style:'1',locale:'vi_VN',allow_symbol_change:true,calendar:false,support_host:'https://www.tradingview.com'});
 wrap.appendChild(inner);wrap.appendChild(script);chart.appendChild(wrap);
 }
-market.addEventListener('change',()=>{fillSymbols();render()});document.getElementById('load').addEventListener('click',render);document.getElementById('open').addEventListener('click',()=>window.open(['https:/','www.tradingview.com','chart'].join('/')+'/?symbol='+encodeURIComponent(symbol.value.trim().toUpperCase()),'_blank'));
+market.addEventListener('change',()=>{fillSymbols();render()});document.getElementById('load').addEventListener('click',render);document.getElementById('open').addEventListener('click',()=>window.open('https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol.value.trim().toUpperCase()),'_blank'));
 fillSymbols();render();
 </script>
 </body>
