@@ -44,7 +44,7 @@ const market=document.getElementById('market'),symbol=document.getElementById('s
 function fillSymbols(){datalist.innerHTML='';(presets[market.value]||[]).forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.label=l;datalist.appendChild(o)});if(presets[market.value]&&presets[market.value][0])symbol.value=presets[market.value][0][0]}
 function render(){let s=symbol.value.trim().toUpperCase();if(!/^[A-Z0-9_.-]+:[A-Z0-9_!.\/-]+$/.test(s)){alert('Mã chưa đúng định dạng. Ví dụ: BINANCE:BTCUSDT hoặc OANDA:XAUUSD');return}
 chart.innerHTML='';const wrap=document.createElement('div');wrap.className='tradingview-widget-container';const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';
-const script=document.createElement('script');script.type='text/javascript';script.src='https://tradingview.com';
+const script=document.createElement('script');script.type='text/javascript';script.src = 'https://' + 's3.' + 'https://tradingview.com';
 script.textContent=JSON.stringify({autosize:true,symbol:s,interval:interval.value,timezone:'Asia/Ho_Chi_Minh',theme:theme.value,style:'1',locale:'vi_VN',allow_symbol_change:true,calendar:false,support_host:'https://tradingview.com'});
 wrap.appendChild(inner);wrap.appendChild(script);chart.appendChild(wrap);
 }
