@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>PHÂN TÍCH THỊ TRƯỜNG | TradingView</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#26354b;--text:#e7eef9;--muted:#9aabc2;--accent:#4da3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,Arial,sans-serif}
+header{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0e1929}
+.brand{font-size:17px;font-weight:750;letter-spacing:.3px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+main{padding:12px;max-width:1800px;margin:auto}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:var(--panel);border:1px solid var(--line);padding:11px;border-radius:12px;margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:125px;flex:1}.field label{font-size:11px;color:var(--muted)}
+select,input,button{height:38px;border-radius:8px;border:1px solid var(--line);background:#0b1525;color:var(--text);padding:0 10px;font:inherit;min-width:0}
+button{background:#174d83;border-color:#2369aa;font-weight:650;cursor:pointer;padding:0 15px}button.secondary{background:#152237;border-color:var(--line)}
+#chart{height:calc(100vh - 180px);min-height:480px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#101a2b}
+.note{color:var(--muted);font-size:11px;padding:9px 2px;line-height:1.5}.tv-widget-container{height:100%;width:100%}.tv-widget-container__widget{height:calc(100% - 28px);width:100%}
+footer{color:#71839c;font-size:10px;text-align:center;padding:8px}
+@media(max-width:650px){header{padding:12px}.brand{font-size:15px}main{padding:8px}.toolbar{padding:9px}.field{min-width:calc(50% - 8px)}#chart{height:calc(100vh - 255px);min-height:390px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">PHÂN TÍCH THỊ TRƯỜNG</div><div class="sub">Bản thử nghiệm · TradingView Chart Display</div></div><div class="sub">Chỉ hiển thị biểu đồ · Không phát tín hiệu giao dịch</div></header>
+<main>
+<div class="toolbar">
+ <div class="field"><label for="market">NHÓM THỊ TRƯỜNG</label><select id="market"><option value="crypto">Crypto</option><option value="forex">Forex</option><option value="stocks">Cổ phiếu</option><option value="indices">Chỉ số</option><option value="commodities">Hàng hóa / Năng lượng</option><option value="etf">ETF</option></select></div>
+ <div class="field"><label for="symbol">MÃ GIAO DỊCH (TradingView)</label><input id="symbol" list="symbols" value="BINANCE:BTCUSDT" autocomplete="off"><datalist id="symbols"></datalist></div>
+ <div class="field"><label for="interval">KHUNG THỜI GIAN</label><select id="interval"><option value="1">1 phút</option><option value="5">5 phút</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="60" selected>1 giờ</option><option value="240">4 giờ</option><option value="D">1 ngày</option><option value="W">1 tuần</option><option value="M">1 tháng</option></select></div>
+ <div class="field"><label for="theme">GIAO DIỆN</label><select id="theme"><option value="dark" selected>Tối</option><option value="light">Sáng</option></select></div>
+ <button id="load">Mở biểu đồ</button><button class="secondary" id="open">Mở TradingView ↗</button>
+</div>
+<div id="chart" aria-label="TradingView chart"><div style="padding:22px;color:#9aabc2">Đang chuẩn bị biểu đồ…</div></div>
+<div class="note">Dữ liệu, mã giao dịch và khả năng hiển thị phụ thuộc vào thị trường, sàn giao dịch và quyền truy cập do TradingView cung cấp. Một số mã có thể cần đổi tiền tố sàn, ví dụ BINANCE:BTCUSDT, FX:EURUSD, OANDA:XAUUSD, NASDAQ:AAPL.</div>
+</main><footer>TradingView là nhãn hiệu của TradingView, Inc. · Ứng dụng thử nghiệm độc lập, không phải sản phẩm chính thức của TradingView.</footer>
+<script>
+const presets={
+ crypto:[['BINANCE:BTCUSDT','BTC/USDT · Binance'],['BINANCE:ETHUSDT','ETH/USDT · Binance'],['BINANCE:SOLUSDT','SOL/USDT · Binance'],['COINBASE:BTCUSD','BTC/USD · Coinbase']],
+ forex:[['FX:EURUSD','EUR/USD'],['FX:GBPUSD','GBP/USD'],['FX:USDJPY','USD/JPY'],['OANDA:XAUUSD','XAU/USD · Gold']],
+ stocks:[['NASDAQ:AAPL','Apple'],['NASDAQ:MSFT','Microsoft'],['NASDAQ:NVDA','NVIDIA'],['NYSE:TSLA','Tesla']],
+ indices:[['SP:SPX','S&P 500'],['NASDAQ:NDX','Nasdaq 100'],['DJ:DJI','Dow Jones'],['TVC:VIX','VIX']],
+ commodities:[['TVC:GOLD','Gold'],['TVC:SILVER','Silver'],['NYMEX:CL1!','Crude Oil'],['NYMEX:NG1!','Natural Gas']],
+ etf:[['AMEX:SPY','SPY'],['NASDAQ:QQQ','QQQ'],['AMEX:GLD','GLD'],['AMEX:SLV','SLV']]
+};
+const market=document.getElementById('market'),symbol=document.getElementById('symbol'),interval=document.getElementById('interval'),theme=document.getElementById('theme'),chart=document.getElementById('chart'),datalist=document.getElementById('symbols');
+function fillSymbols(){datalist.innerHTML='';(presets[market.value]||[]).forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.label=l;datalist.appendChild(o)});symbol.value=presets[market.value][0][0];}
+function render(){let s=symbol.value.trim().toUpperCase();if(!/^[A-Z0-9_!.-]+:[A-Z0-9_!./-]+$/.test(s)){alert('Mã chưa đúng định dạng. Ví dụ: BINANCE:BTCUSDT hoặc FX:EURUSD');return;}
+ chart.innerHTML='';const wrap=document.createElement('div');wrap.className='tv-widget-container';wrap.style.height='100%';const inner=document.createElement('div');inner.className='tv-widget-container__widget';wrap.appendChild(inner);const credit=document.createElement('div');credit.style.cssText='height:28px;text-align:right;padding:5px 9px;font-size:11px;color:#7f91aa';credit.innerHTML='<a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="color:#7fbcff;text-decoration:none">Charting by TradingView</a>';wrap.appendChild(credit);chart.appendChild(wrap);
+ const script=document.createElement('script');script.type='text/javascript';script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';script.async=true;script.innerHTML=JSON.stringify({autosize:true,symbol:s,interval:interval.value,timezone:'Asia/Ho_Chi_Minh',theme:theme.value,style:'1',locale:'vi_VN',allow_symbol_change:true,calendar:false,details:false,hide_side_toolbar:false,hide_top_toolbar:false,hide_legend:false,hide_volume:false,hotlist:false,save_image:true,withdateranges:true,studies:[],support_host:'https://www.tradingview.com'});wrap.appendChild(script);
+}
+market.addEventListener('change',fillSymbols);document.getElementById('load').addEventListener('click',render);document.getElementById('open').addEventListener('click',()=>{const s=encodeURIComponent(symbol.value.trim());window.open('https://www.tradingview.com/chart/?symbol='+s,'_blank','noopener')});
+fillSymbols();render();
+</script>
+</body></html>

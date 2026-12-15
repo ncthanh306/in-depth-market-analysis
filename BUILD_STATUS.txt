@@ -1,0 +1,7 @@
+Build status in current environment:
+- Source project created.
+- Python launcher syntax checked.
+- AndroidManifest XML parsed successfully.
+- Windows EXE not built: current build environment is Linux; PyInstaller requires building on Windows for a Windows executable.
+- Android APK not built: Android SDK / Gradle build environment is not installed in this session.
+- TradingView live widget not runtime-verified from this environment; it requires an internet-connected browser/WebView and is served by TradingView.
